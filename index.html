@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة الروابط</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        h2 { margin-bottom: 20px; }
+        .input-group { text-align: right; margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 13px; margin-bottom: 5px; color: #cbd5e1; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            outline: none;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-save { background: #10b981; }
+        .btn-edit { background: #475569; font-size: 12px; padding: 6px; margin-top: 15px; }
+        .btn-yt { background: #FF0000; margin-bottom: 10px; }
+        .btn-tt { background: #000000; border: 1px solid #333; margin-bottom: 10px; }
+        .btn-fb { background: #1877F2; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- نموذج إدخال البيانات -->
+    <div id="setup-form">
+        <h2>إعداد الصفحة</h2>
+        <div class="input-group">
+            <label>الاسم (مطلوب):</label>
+            <input type="text" id="input-name" placeholder="مثال: أحمد سامي">
+        </div>
+        <div class="input-group">
+            <label>رابط اليوتيوب (اختياري):</label>
+            <input type="text" id="input-yt" placeholder="https://www.youtube.com/@yourchannel">
+        </div>
+        <div class="input-group">
+            <label>رابط التيك توك (اختياري):</label>
+            <input type="text" id="input-tt" placeholder="https://www.tiktok.com/@yourusername">
+        </div>
+        <div class="input-group">
+            <label>رابط الفيسبوك (اختياري):</label>
+            <input type="text" id="input-fb" placeholder="https://www.facebook.com/yourprofile">
+        </div>
+        <button class="btn btn-save" onclick="saveData()">حفظ وإظهار الروابط</button>
+    </div>
+
+    <!-- عرض الروابط بعد الحفظ -->
+    <div id="display-section" style="display: none;">
+        <h2 id="user-name-display"></h2>
+        <div id="buttons-list"></div>
+        <button class="btn btn-edit" onclick="resetData()">تعديل البيانات</button>
+    </div>
+</div>
+
+<script>
+    // عند فتح الصفحة، التحقق من وجود بيانات محفوظة
+    window.onload = function() {
+        if (localStorage.getItem('saved_name')) {
+            showLinks();
+        }
+    };
+
+    function saveData() {
+        const name = document.getElementById('input-name').value.trim();
+        if (!name) {
+            alert("يرجى كتابة الاسم أولاً!");
+            return;
+        }
+        localStorage.setItem('saved_name', name);
+        localStorage.setItem('saved_yt', document.getElementById('input-yt').value.trim());
+        localStorage.setItem('saved_tt', document.getElementById('input-tt').value.trim());
+        localStorage.setItem('saved_fb', document.getElementById('input-fb').value.trim());
+        showLinks();
+    }
+
+    function showLinks() {
+        document.getElementById('setup-form').style.display = 'none';
+        document.getElementById('display-section').style.display = 'block';
+
+        const name = localStorage.getItem('saved_name');
+        const yt = localStorage.getItem('saved_yt');
+        const tt = localStorage.getItem('saved_tt');
+        const fb = localStorage.getItem('saved_fb');
+
+        document.getElementById('user-name-display').innerText = name;
+        const listContainer = document.getElementById('buttons-list');
+        listContainer.innerHTML = '';
+
+        if (yt) {
+            listContainer.innerHTML += `<button class="btn btn-yt" onclick="openDeepLink('${yt}', 'youtube')">قناة اليوتيوب</button>`;
+        }
+        if (tt) {
+            listContainer.innerHTML += `<button class="btn btn-tt" onclick="openDeepLink('${tt}', 'tiktok')">حساب التيك توك</button>`;
+        }
+        if (fb) {
+            listContainer.innerHTML += `<button class="btn btn-fb" onclick="openDeepLink('${fb}', 'facebook')">صفحة الفيسبوك</button>`;
+        }
+    }
+
+    function resetData() {
+        localStorage.clear();
+        document.getElementById('display-section').style.display = 'none';
+        document.getElementById('setup-form').style.display = 'block';
+    }
+
+    function openDeepLink(url, platform) {
+        // التأكد من أن الرابط يبدأ بـ https
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+        }
+
+        // فتح التطبيق بدلاً من المتصفح بدون إظهار خطأ الشاشة البيضاء
+        if (platform === 'youtube') {
+            // تحويل الرابط لصيغة تتفادى خطأ "غير محمل"
+            const cleanUrl = url.replace('https://www.youtube.com/', '').replace('https://youtube.com/', '');
+            window.location.href = "intent://" + cleanUrl + "#Intent;package=com.google.android.youtube;scheme=https;end";
+        } else if (platform === 'tiktok') {
+            const username = url.split('@')[1] || '';
+            if (username) {
+                window.location.href = "snssdk1128://user/profile/" + username;
+                setTimeout(() => { window.location.href = url; }, 1200);
+            } else {
+                window.location.href = url;
+            }
+        } else if (platform === 'facebook') {
+            window.location.href = "fb://facewebmodal/f?href=" + encodeURIComponent(url);
+            setTimeout(() => { window.location.href = url; }, 1200);
+        } else {
+            window.location.href = url;
+        }
+    }
+</script>
+
+</body>
+</html>
